@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f2f0e9">
+    <meta name="description" content="An endless, locally saved chess puzzle trainer.">
+    <title>Endgame Club | Chess Puzzles</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script type="importmap">
+      { "imports": { "chess.js": "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm" } }
+    </script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Endgame Club home">
+          <span class="brand-mark" aria-hidden="true">♞</span>
+          <span>ENDGAME<span class="brand-light"> CLUB</span></span>
+        </a>
+        <div class="topbar-right">
+          <span class="daily-label"><span class="live-dot"></span> DAILY PRACTICE</span>
+          <button class="icon-button" id="sound-toggle" type="button" aria-label="Mute sound" title="Toggle sound">♫</button>
+          <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle light and dark mode">◐</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="intro" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow">TACTICAL TRAINING / <span id="puzzle-number">PUZZLE 001</span></p>
+            <h1 id="page-title">Find the <em>winning move.</em></h1>
+          </div>
+          <div class="rating-chip" aria-label="Current puzzle rating">
+            <span class="rating-label">PUZZLE RATING</span>
+            <strong id="puzzle-rating">—</strong>
+          </div>
+        </section>
+
+        <section class="training-layout" aria-label="Chess puzzle trainer">
+          <div class="board-column">
+            <div class="board-topline">
+              <div class="turn-indicator"><span class="turn-dot" id="turn-dot"></span><span id="turn-label">Your move</span></div>
+              <span class="board-coordinates" id="orientation-label">WHITE TO MOVE</span>
+            </div>
+            <div class="board-frame" id="board-frame">
+              <div class="chessboard" id="chessboard" role="grid" aria-label="Chess board"></div>
+            </div>
+            <div class="board-footer">
+              <div class="feedback" id="feedback" role="status" aria-live="polite">Find the best move.</div>
+              <button class="text-button flip-button" id="flip-button" type="button" title="Flip board (F)"><span aria-hidden="true">⟳</span> Flip board</button>
+            </div>
+            <div class="action-row">
+              <button class="button button-soft" id="hint-button" type="button" title="Hint (H)"><span aria-hidden="true">◉</span> Hint</button>
+              <button class="button button-soft" id="solution-button" type="button"><span aria-hidden="true">◎</span> Show solution</button>
+              <span class="action-spacer"></span>
+              <button class="button button-outline" id="skip-button" type="button" title="Skip puzzle"><span aria-hidden="true">↷</span> Skip</button>
+              <button class="button button-primary" id="next-button" type="button" title="Next puzzle (N)" disabled>Next <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+
+          <aside class="side-column" aria-label="Progress and puzzle settings">
+            <section class="stats-panel" aria-labelledby="stats-heading">
+              <div class="panel-heading"><h2 id="stats-heading">Your session</h2><span class="session-mark" aria-hidden="true">✳</span></div>
+              <div class="stats-grid">
+                <div class="stat stat-primary"><span class="stat-label">RATING</span><strong id="user-rating">1200</strong><span class="stat-note">ELO</span></div>
+                <div class="stat"><span class="stat-label">STREAK</span><strong id="current-streak">0</strong><span class="stat-note">CURRENT</span></div>
+                <div class="stat"><span class="stat-label">BEST</span><strong id="best-streak">0</strong><span class="stat-note">STREAK</span></div>
+                <div class="stat"><span class="stat-label">SOLVED</span><strong id="solved-count">0</strong><span class="stat-note">PUZZLES</span></div>
+              </div>
+              <div class="accuracy-row"><span>Accuracy</span><div class="accuracy-track"><span id="accuracy-bar"></span></div><strong id="accuracy-value">—</strong></div>
+            </section>
+
+            <section class="filter-panel" aria-labelledby="filter-heading">
+              <div class="panel-heading"><h2 id="filter-heading">Puzzle settings</h2><button class="reset-button" id="reset-button" type="button" title="Reset saved progress">Reset progress</button></div>
+              <label class="field-label" for="difficulty-range">DIFFICULTY RANGE <span id="range-label">800–2200</span></label>
+              <div class="range-inputs">
+                <input id="rating-min" type="number" min="0" max="3500" step="100" value="800" aria-label="Minimum puzzle rating">
+                <span aria-hidden="true">—</span>
+                <input id="rating-max" type="number" min="0" max="3500" step="100" value="2200" aria-label="Maximum puzzle rating">
+              </div>
+              <label class="field-label" for="theme-select">THEME</label>
+              <select id="theme-select" aria-label="Filter puzzles by theme">
+                <option value="">All themes</option>
+              </select>
+              <div class="appearance-row">
+                <label class="field-label" for="board-theme">BOARD</label>
+                <select id="board-theme" aria-label="Board color theme">
+                  <option value="classic">Moss &amp; paper</option>
+                  <option value="ocean">Tide &amp; cloud</option>
+                  <option value="mono">Ink &amp; chalk</option>
+                </select>
+              </div>
+            </section>
+
+            <div class="keyboard-note"><kbd>N</kbd> next <kbd>H</kbd> hint <kbd>F</kbd> flip <span class="key-note-tail">· Esc deselect</span></div>
+          </aside>
+        </section>
+      </main>
+
+      <footer class="site-footer"><span>BUILT FOR THE LOVE OF THE GAME</span><span>PUZZLE DATA: LICHESS OPEN DATABASE · CC0</span></footer>
+    </div>
+
+    <dialog id="promotion-dialog" aria-labelledby="promotion-title">
+      <form method="dialog" class="promotion-content">
+        <p class="eyebrow">YOUR PAWN REACHED THE END</p>
+        <h2 id="promotion-title">Choose a promotion</h2>
+        <div class="promotion-options" id="promotion-options"></div>
+        <button class="text-button cancel-promotion" value="cancel">Cancel</button>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+.venv/
+.vscode/
+.history/
+__pycache__/
+*.py[cod]
+lichess_db_puzzle.csv.zst
