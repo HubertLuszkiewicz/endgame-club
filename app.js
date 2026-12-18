@@ -842,9 +842,13 @@ els.soundToggle.addEventListener("click", () => {
   if (soundEnabled) playSound("move");
 });
 els.resetButton.addEventListener("click", resetProgress);
-els.chessboard.addEventListener("contextmenu", (event) => {
-  event.preventDefault();
-});
+document.addEventListener(
+  "contextmenu",
+  (event) => {
+    if (els.chessboard.contains(event.target)) event.preventDefault();
+  },
+  true,
+);
 els.chessboard.addEventListener("pointerdown", beginDrawing);
 els.chessboard.addEventListener("pointerup", finishDrawing);
 els.chessboard.addEventListener("pointercancel", cancelDrawing);
