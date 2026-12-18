@@ -1,4 +1,5 @@
 import { Chess } from "chess.js";
+import { YOUTUBE_VIDEO_IDS } from "./youtube-videos.js";
 
 const STORAGE_KEY = "endgame-club-progress-v1";
 const PIECES = {
@@ -6,7 +7,6 @@ const PIECES = {
   b: { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" },
 };
 const FILES = "abcdefgh";
-const YOUTUBE_UPLOADS_PLAYLIST = "UU1zj_ZvamvJTdRKH_nry-8A";
 const els = Object.fromEntries(
   [
     "chessboard",
@@ -765,15 +765,29 @@ function startBackgroundMusic() {
   if (backgroundMusicStarted) return;
   backgroundMusicStarted = true;
 
-  const playerUrl = new URL("https://www.youtube.com/embed/videoseries");
-  playerUrl.searchParams.set("list", YOUTUBE_UPLOADS_PLAYLIST);
+  const firstVideoId = YOUTUBE_VIDEO_IDS[0];
+  if (!firstVideoId) {
+    backgroundMusicStarted = false;
+    els.musicStatus.textContent = "The regular video list is unavailable. Please reload the page.";
+    console.error("The synced YouTube video list is empty.");
+    return;
+  }
+
+  const playerUrl = new URL(
+    `https://www.youtube.com/embed/${encodeURIComponent(firstVideoId)}`,
+  );
+  const remainingVideoIds = YOUTUBE_VIDEO_IDS.slice(1);
+  if (remainingVideoIds.length > 0) {
+    playerUrl.searchParams.set("playlist", remainingVideoIds.join(","));
+  }
   playerUrl.searchParams.set("autoplay", "1");
+  playerUrl.searchParams.set("loop", "1");
   playerUrl.searchParams.set("playsinline", "1");
   playerUrl.searchParams.set("origin", window.location.origin);
 
   const iframe = document.createElement("iframe");
   iframe.src = playerUrl.toString();
-  iframe.title = "JaroszTM latest music uploads";
+  iframe.title = "JaroszTM regular music videos";
   iframe.allow = "autoplay; encrypted-media; picture-in-picture; web-share";
   iframe.allowFullscreen = true;
   iframe.referrerPolicy = "strict-origin-when-cross-origin";
@@ -870,14 +884,8 @@ els.soundToggle.addEventListener("click", () => {
   if (soundEnabled) playSound("move");
 });
 els.resetButton.addEventListener("click", resetProgress);
-document.addEventListener("pointerdown", startBackgroundMusic, {
-  once: true,
-  capture: true,
-});
-document.addEventListener("keydown", startBackgroundMusic, {
-  once: true,
-  capture: true,
-});
+document.addEventListener("pointerdown", startBackgroundMusic, { capture: true });
+document.addEventListener("keydown", startBackgroundMusic, { capture: true });
 document.addEventListener(
   "contextmenu",
   (event) => {

@@ -31,8 +31,7 @@
   --legal-ring: rgba(35, 38, 29, .42);
   --piece-white: #fffdf6;
   --piece-white-outline: #34372d;
-  --piece-black: #11130f;
-  --piece-black-outline: #fffdf6;
+  --piece-black: #272a24;
   --coordinate-light-text: #20231f;
   --coordinate-dark-text: #fffdf6;
   --button-soft: #e6e5dc;
@@ -83,8 +82,7 @@
   --legal-ring: rgba(24, 31, 24, .7);
   --piece-white: #fffef4;
   --piece-white-outline: #22251f;
-  --piece-black: #0c0e0c;
-  --piece-black-outline: #fffef4;
+  --piece-black: #242720;
   --coordinate-light-text: #20231f;
   --coordinate-dark-text: #fffef4;
   --button-soft: #343a32;
@@ -157,8 +155,8 @@ h1 em { color: var(--accent); font-weight: 500; }
 .square.legal-target::after { position: absolute; z-index: 1; width: 26%; aspect-ratio: 1; border-radius: 50%; background: var(--legal-dot); content: ""; pointer-events: none; }
 .square.legal-target.occupied-target::after { width: 88%; background: transparent; border: max(4px, .7vw) solid var(--legal-ring); }
 .piece { position: relative; z-index: 2; display: grid; width: 88%; height: 88%; place-items: center; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", serif; font-size: clamp(24px, 6.7vw, 70px); line-height: 1; cursor: grab; filter: drop-shadow(0 1px 1px rgba(0,0,0,.22)); -webkit-tap-highlight-color: transparent; }
-.piece.white { color: var(--piece-white); -webkit-text-stroke: 1.2px var(--piece-white-outline); text-shadow: 0 1px 0 var(--piece-white-outline), 1px 0 0 var(--piece-white-outline), -1px 0 0 var(--piece-white-outline), 0 -1px 0 var(--piece-white-outline); }
-.piece.black { color: var(--piece-black); -webkit-text-stroke: 1.4px var(--piece-black-outline); text-shadow: 0 1px 0 var(--piece-black-outline), 1px 0 0 var(--piece-black-outline), -1px 0 0 var(--piece-black-outline), 0 -1px 0 var(--piece-black-outline); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .55)); }
+.piece.white { color: var(--piece-white); -webkit-text-stroke: 1px var(--piece-white-outline); text-shadow: 0 1px 0 var(--piece-white-outline), 1px 0 0 var(--piece-white-outline), -1px 0 0 var(--piece-white-outline), 0 -1px 0 var(--piece-white-outline); }
+.piece.black { color: var(--piece-black); text-shadow: 0 1px 0 rgba(255,255,255,.32); }
 .rank-label, .file-label { position: absolute; z-index: 3; padding: 2px 3px; font-family: "DM Mono", monospace; font-size: clamp(8px, 1.2vw, 11px); font-weight: 700; line-height: 1; pointer-events: none; }
 .square.light .rank-label, .square.light .file-label { color: var(--coordinate-light-text); text-shadow: 0 1px 1px rgba(255, 255, 255, .6); }
 .square.dark .rank-label, .square.dark .file-label { color: var(--coordinate-dark-text); text-shadow: 0 1px 1px rgba(0, 0, 0, .6); }
