@@ -6,14 +6,27 @@
     <meta name="theme-color" content="#f2f0e9">
     <meta name="description" content="An endless, locally saved chess puzzle trainer.">
     <title>Endgame Club | Chess Puzzles</title>
+    <script>
+      (() => {
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        let dark = prefersDark;
+        try {
+          const saved = JSON.parse(localStorage.getItem("endgame-club-progress-v1") || "{}");
+          if (typeof saved.dark === "boolean") dark = saved.dark;
+        } catch (error) {
+          console.warn("Could not read the saved theme preference.", error);
+        }
+        document.documentElement.classList.toggle("dark", dark);
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=board-annotations-2">
+    <link rel="stylesheet" href="style.css?v=music-1">
     <script type="importmap">
       { "imports": { "chess.js": "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm" } }
     </script>
-    <script type="module" src="app.js?v=board-annotations-2"></script>
+    <script type="module" src="app.js?v=music-1"></script>
   </head>
   <body>
     <div class="app-shell">
@@ -24,7 +37,7 @@
         </a>
         <div class="topbar-right">
           <span class="daily-label"><span class="live-dot"></span> DAILY PRACTICE</span>
-          <button class="icon-button" id="sound-toggle" type="button" aria-label="Mute sound" title="Toggle sound">♫</button>
+          <button class="icon-button" id="sound-toggle" type="button" aria-label="Mute puzzle sound effects" title="Toggle puzzle sound effects">♫</button>
           <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle light and dark mode">◐</button>
         </div>
       </header>
@@ -98,6 +111,17 @@
                   <option value="ocean">Tide &amp; cloud</option>
                   <option value="mono">Ink &amp; chalk</option>
                 </select>
+              </div>
+            </section>
+
+            <section class="music-panel" aria-labelledby="music-heading">
+              <div class="panel-heading">
+                <h2 id="music-heading">Background music</h2>
+                <a class="music-channel" href="https://www.youtube.com/@jaroszteam" target="_blank" rel="noopener noreferrer">JaroszTM</a>
+              </div>
+              <p class="music-status" id="music-status">Music starts after your first click or key press.</p>
+              <div class="youtube-player" id="music-player" aria-label="YouTube music player">
+                <span class="music-placeholder">Latest uploads from JaroszTM will play here.</span>
               </div>
             </section>
 

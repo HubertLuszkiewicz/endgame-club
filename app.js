@@ -6,6 +6,7 @@ const PIECES = {
   b: { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" },
 };
 const FILES = "abcdefgh";
+const YOUTUBE_UPLOADS_PLAYLIST = "UU1zj_ZvamvJTdRKH_nry-8A";
 const els = Object.fromEntries(
   [
     "chessboard",
@@ -28,6 +29,8 @@ const els = Object.fromEntries(
     "boardTheme",
     "soundToggle",
     "themeToggle",
+    "musicPlayer",
+    "musicStatus",
     "flipButton",
     "drawModeButton",
     "clearDrawingsButton",
@@ -61,6 +64,7 @@ let puzzleLocked = false;
 let isRevealing = false;
 let sessionNumber = 0;
 let soundEnabled = true;
+let backgroundMusicStarted = false;
 let toastTimer;
 let puzzleEpoch = 0;
 let stats = loadStats();
@@ -84,7 +88,7 @@ function loadStats() {
     correctAttempts: 0,
     totalAttempts: 0,
     sound: true,
-    dark: false,
+    dark: document.documentElement.classList.contains("dark"),
     boardTheme: "classic",
   };
   try {
@@ -757,7 +761,29 @@ function playSound(kind) {
   }
 }
 
+function startBackgroundMusic() {
+  if (backgroundMusicStarted) return;
+  backgroundMusicStarted = true;
+
+  const playerUrl = new URL("https://www.youtube.com/embed/videoseries");
+  playerUrl.searchParams.set("list", YOUTUBE_UPLOADS_PLAYLIST);
+  playerUrl.searchParams.set("autoplay", "1");
+  playerUrl.searchParams.set("playsinline", "1");
+  playerUrl.searchParams.set("origin", window.location.origin);
+
+  const iframe = document.createElement("iframe");
+  iframe.src = playerUrl.toString();
+  iframe.title = "JaroszTM latest music uploads";
+  iframe.allow = "autoplay; encrypted-media; picture-in-picture; web-share";
+  iframe.allowFullscreen = true;
+  iframe.referrerPolicy = "strict-origin-when-cross-origin";
+  els.musicPlayer.replaceChildren(iframe);
+  els.musicStatus.textContent =
+    "If playback does not start, press Play in the YouTube player.";
+}
+
 function applyAppearance() {
+  document.documentElement.classList.toggle("dark", Boolean(stats.dark));
   document.body.classList.toggle("dark", Boolean(stats.dark));
   document.body.classList.remove("board-theme-ocean", "board-theme-mono");
   if (stats.boardTheme !== "classic")
@@ -768,7 +794,9 @@ function applyAppearance() {
   );
   els.soundToggle.setAttribute(
     "aria-label",
-    soundEnabled ? "Mute sound" : "Enable sound",
+    soundEnabled
+      ? "Mute puzzle sound effects"
+      : "Enable puzzle sound effects",
   );
   els.soundToggle.textContent = soundEnabled ? "♫" : "♪";
   els.boardTheme.value = stats.boardTheme;
@@ -842,6 +870,14 @@ els.soundToggle.addEventListener("click", () => {
   if (soundEnabled) playSound("move");
 });
 els.resetButton.addEventListener("click", resetProgress);
+document.addEventListener("pointerdown", startBackgroundMusic, {
+  once: true,
+  capture: true,
+});
+document.addEventListener("keydown", startBackgroundMusic, {
+  once: true,
+  capture: true,
+});
 document.addEventListener(
   "contextmenu",
   (event) => {
