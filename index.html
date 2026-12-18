@@ -54,6 +54,10 @@
               <div class="feedback" id="feedback" role="status" aria-live="polite">Find the best move.</div>
               <button class="text-button flip-button" id="flip-button" type="button" title="Flip board (F)"><span aria-hidden="true">⟳</span> Flip board</button>
             </div>
+            <div class="annotation-controls" aria-label="Board drawing controls">
+              <button class="button button-soft" id="draw-mode-button" type="button" aria-pressed="false" title="Enable touch drawing mode">Draw mode</button>
+              <button class="button button-outline" id="clear-drawings-button" type="button" title="Clear arrows and highlights (C)">Clear drawings</button>
+            </div>
             <div class="action-row">
               <button class="button button-soft" id="hint-button" type="button" title="Hint (H)"><span aria-hidden="true">◉</span> Hint</button>
               <button class="button button-soft" id="solution-button" type="button"><span aria-hidden="true">◎</span> Show solution</button>
@@ -97,7 +101,7 @@
               </div>
             </section>
 
-            <div class="keyboard-note"><kbd>N</kbd> next <kbd>H</kbd> hint <kbd>F</kbd> flip <span class="key-note-tail">· Esc deselect</span></div>
+            <div class="keyboard-note"><kbd>N</kbd> next <kbd>H</kbd> hint <kbd>F</kbd> flip <kbd>C</kbd> clear drawings <span class="key-note-tail">· Esc deselect</span></div>
           </aside>
         </section>
       </main>

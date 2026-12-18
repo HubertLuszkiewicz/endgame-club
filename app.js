@@ -29,6 +29,8 @@ const els = Object.fromEntries(
     "soundToggle",
     "themeToggle",
     "flipButton",
+    "drawModeButton",
+    "clearDrawingsButton",
     "hintButton",
     "solutionButton",
     "skipButton",
@@ -63,6 +65,15 @@ let toastTimer;
 let puzzleEpoch = 0;
 let stats = loadStats();
 let audioContext;
+const DRAWING_COLORS = {
+  green: "#19a646",
+  red: "#e13e45",
+  blue: "#2878e8",
+};
+let drawings = [];
+let drawMode = false;
+let drawingGesture = null;
+let suppressTouchClick = false;
 
 function loadStats() {
   const defaults = {
@@ -163,6 +174,7 @@ function randomPuzzle(list) {
 }
 
 function startNextPuzzle() {
+  clearDrawings();
   puzzleEpoch += 1;
   const available = filteredPuzzles();
   if (!available.length) {
@@ -327,6 +339,147 @@ function renderBoard() {
       els.chessboard.append(square);
     }
   }
+  renderDrawings();
+  els.chessboard.classList.toggle("draw-mode", drawMode);
+}
+
+function squarePosition(square) {
+  const file = FILES.indexOf(square[0]);
+  const rank = Number(square[1]);
+  return {
+    x: orientation === "w" ? file : 7 - file,
+    y: orientation === "w" ? 8 - rank : rank - 1,
+  };
+}
+
+function renderDrawings() {
+  const svgNamespace = "http://www.w3.org/2000/svg";
+  els.chessboard.querySelector(".drawing-overlay")?.remove();
+  const overlay = document.createElementNS(svgNamespace, "svg");
+  overlay.classList.add("drawing-overlay");
+  overlay.setAttribute("viewBox", "0 0 8 8");
+  overlay.setAttribute("aria-hidden", "true");
+
+  const defs = document.createElementNS(svgNamespace, "defs");
+  for (const [colorName, color] of Object.entries(DRAWING_COLORS)) {
+    const marker = document.createElementNS(svgNamespace, "marker");
+    marker.setAttribute("id", `arrowhead-${colorName}`);
+    marker.setAttribute("markerWidth", "5");
+    marker.setAttribute("markerHeight", "5");
+    marker.setAttribute("refX", "4.5");
+    marker.setAttribute("refY", "2.5");
+    marker.setAttribute("orient", "auto");
+    marker.setAttribute("markerUnits", "strokeWidth");
+    const head = document.createElementNS(svgNamespace, "path");
+    head.setAttribute("d", "M 0 0 L 5 2.5 L 0 5 z");
+    head.setAttribute("fill", color);
+    marker.append(head);
+    defs.append(marker);
+  }
+  overlay.append(defs);
+
+  for (const drawing of drawings) {
+    const color = DRAWING_COLORS[drawing.color];
+    if (drawing.kind === "highlight") {
+      const position = squarePosition(drawing.from);
+      const highlight = document.createElementNS(svgNamespace, "rect");
+      highlight.classList.add("drawing-highlight");
+      highlight.setAttribute("x", position.x);
+      highlight.setAttribute("y", position.y);
+      highlight.setAttribute("width", "1");
+      highlight.setAttribute("height", "1");
+      highlight.setAttribute("fill", color);
+      overlay.append(highlight);
+      continue;
+    }
+
+    const start = squarePosition(drawing.from);
+    const end = squarePosition(drawing.to);
+    const arrow = document.createElementNS(svgNamespace, "line");
+    arrow.classList.add("drawing-arrow");
+    arrow.setAttribute("x1", start.x + 0.5);
+    arrow.setAttribute("y1", start.y + 0.5);
+    arrow.setAttribute("x2", end.x + 0.5);
+    arrow.setAttribute("y2", end.y + 0.5);
+    arrow.setAttribute("stroke", color);
+    arrow.setAttribute("marker-end", `url(#arrowhead-${drawing.color})`);
+    overlay.append(arrow);
+  }
+
+  els.chessboard.append(overlay);
+}
+
+function toggleDrawing(kind, from, to, color) {
+  const existingIndex = drawings.findIndex(
+    (drawing) =>
+      drawing.kind === kind &&
+      drawing.from === from &&
+      drawing.to === to &&
+      drawing.color === color,
+  );
+  if (existingIndex >= 0) drawings.splice(existingIndex, 1);
+  else drawings.push({ kind, from, to, color });
+  renderDrawings();
+}
+
+function clearDrawings() {
+  drawingGesture = null;
+  if (!drawings.length) return;
+  drawings = [];
+  renderDrawings();
+}
+
+function squareAtPoint(clientX, clientY) {
+  const element = document.elementFromPoint(clientX, clientY);
+  const square = element?.closest(".square");
+  return square && els.chessboard.contains(square)
+    ? square.dataset.square
+    : null;
+}
+
+function drawingColor(event) {
+  if (event.shiftKey) return "red";
+  if (event.ctrlKey || event.altKey) return "blue";
+  return "green";
+}
+
+function beginDrawing(event) {
+  const isTouchDraw = event.pointerType === "touch" && drawMode;
+  if (event.button !== 2 && !isTouchDraw) return;
+  const from = squareAtPoint(event.clientX, event.clientY);
+  if (!from) return;
+
+  event.preventDefault();
+  event.stopPropagation();
+  drawingGesture = {
+    pointerId: event.pointerId,
+    from,
+    color: drawingColor(event),
+    pointerType: event.pointerType,
+  };
+  if (isTouchDraw) {
+    suppressTouchClick = true;
+    setTimeout(() => {
+      suppressTouchClick = false;
+    }, 500);
+  }
+  els.chessboard.setPointerCapture(event.pointerId);
+}
+
+function finishDrawing(event) {
+  if (!drawingGesture || drawingGesture.pointerId !== event.pointerId) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const { from, color, pointerType } = drawingGesture;
+  const to = squareAtPoint(event.clientX, event.clientY);
+  drawingGesture = null;
+  if (pointerType === "touch") suppressTouchClick = true;
+  if (!to) return;
+  toggleDrawing(from === to ? "highlight" : "arrow", from, to, color);
+}
+
+function cancelDrawing(event) {
+  if (drawingGesture?.pointerId === event.pointerId) drawingGesture = null;
 }
 
 function animatePieceMove(from, to, duration) {
@@ -410,6 +563,7 @@ async function attemptMove(from, to, promotion) {
   }
   if (!played) return;
 
+  clearDrawings();
   const actual = moveUci(played);
   if (actual !== expected) {
     selectedSquare = null;
@@ -651,9 +805,16 @@ els.skipButton.addEventListener("click", () => {
 els.hintButton.addEventListener("click", showHint);
 els.solutionButton.addEventListener("click", showSolution);
 els.flipButton.addEventListener("click", () => {
+  clearDrawings();
   orientation = orientation === "w" ? "b" : "w";
   renderBoard();
 });
+els.drawModeButton.addEventListener("click", () => {
+  drawMode = !drawMode;
+  els.drawModeButton.setAttribute("aria-pressed", String(drawMode));
+  els.chessboard.classList.toggle("draw-mode", drawMode);
+});
+els.clearDrawingsButton.addEventListener("click", clearDrawings);
 els.ratingMin.addEventListener("change", () => {
   updateRangeLabel();
   startNextPuzzle();
@@ -681,6 +842,25 @@ els.soundToggle.addEventListener("click", () => {
   if (soundEnabled) playSound("move");
 });
 els.resetButton.addEventListener("click", resetProgress);
+els.chessboard.addEventListener("contextmenu", (event) => {
+  event.preventDefault();
+});
+els.chessboard.addEventListener("pointerdown", beginDrawing);
+els.chessboard.addEventListener("pointerup", finishDrawing);
+els.chessboard.addEventListener("pointercancel", cancelDrawing);
+els.chessboard.addEventListener(
+  "click",
+  (event) => {
+    if (suppressTouchClick && event.pointerType === "touch") {
+      suppressTouchClick = false;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    if (event.button === 0) clearDrawings();
+  },
+  true,
+);
 document.addEventListener("keydown", (event) => {
   if (
     event.altKey ||
@@ -694,6 +874,10 @@ document.addEventListener("keydown", (event) => {
     target instanceof HTMLElement &&
     ["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(target.tagName)
   ) {
+    if (event.key.toLowerCase() === "c") {
+      clearDrawings();
+      return;
+    }
     if (event.key === "Escape") {
       selectedSquare = null;
       legalMoves = [];
@@ -704,6 +888,7 @@ document.addEventListener("keydown", (event) => {
   if (event.key.toLowerCase() === "n") startNextPuzzle();
   if (event.key.toLowerCase() === "h") showHint();
   if (event.key.toLowerCase() === "f") els.flipButton.click();
+  if (event.key.toLowerCase() === "c") clearDrawings();
   if (event.key === "Escape") {
     selectedSquare = null;
     legalMoves = [];
